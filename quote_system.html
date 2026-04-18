@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>報價系統</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0efe9;
+  --text:#1a1a1a;--text2:#6b6b6b;--text3:#a0a0a0;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --blue:#1a5fe4;--blue-bg:#eff4fd;--blue-text:#1a5fe4;
+  --green:#1a8f5c;--green-bg:#edf7f2;--green-text:#1a8f5c;
+  --red:#c0392b;--red-bg:#fdf0ef;--red-text:#c0392b;
+  --radius:10px;--radius-sm:6px;
+  --shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang TC','Microsoft JhengHei',sans-serif;background:var(--bg2);color:var(--text);font-size:15px;line-height:1.6;min-height:100vh}
+.app{max-width:880px;margin:0 auto;padding:1.5rem 1rem 3rem}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:8px}
+.logo{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.logo span{color:var(--blue)}
+.badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:500}
+.badge-blue{background:var(--blue-bg);color:var(--blue-text)}
+.badge-green{background:var(--green-bg);color:var(--green-text)}
+
+/* History bar */
+.history-bar{display:flex;gap:8px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.history-bar label{font-size:13px;color:var(--text2);white-space:nowrap}
+.history-bar select{max-width:300px;flex:1}
+
+/* Card */
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.section-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+
+/* Form grid */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+label{font-size:12px;color:var(--text2);font-weight:500}
+input,select,textarea{
+  font-family:inherit;font-size:14px;padding:8px 11px;
+  border:0.5px solid var(--border2);border-radius:var(--radius-sm);
+  background:var(--bg);color:var(--text);width:100%;
+  transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(26,95,228,.12);
+}
+textarea{resize:vertical}
+
+/* Items table */
+.items-table{width:100%;border-collapse:collapse;font-size:13px}
+.items-table th{
+  font-size:11px;font-weight:600;color:var(--text3);text-align:left;
+  padding:6px 8px 8px;border-bottom:0.5px solid var(--border);
+  text-transform:uppercase;letter-spacing:.04em;
+}
+.items-table td{padding:5px 4px;vertical-align:middle}
+.items-table input{padding:6px 8px;font-size:13px}
+.del-btn{
+  background:none;border:none;cursor:pointer;font-size:13px;
+  padding:4px 8px;border-radius:var(--radius-sm);color:var(--text3);
+  transition:background .15s,color .15s;
+}
+.del-btn:hover{background:var(--red-bg);color:var(--red-text)}
+.add-btn{
+  display:flex;align-items:center;gap:6px;font-size:13px;
+  padding:8px 14px;border:0.5px dashed var(--border2);
+  background:none;cursor:pointer;border-radius:var(--radius-sm);
+  color:var(--text2);margin-top:10px;transition:background .15s,color .15s;
+}
+.add-btn:hover{background:var(--bg2);color:var(--text)}
+
+/* Totals */
+.totals{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--border)}
+.total-row{display:flex;gap:64px;font-size:14px;justify-content:flex-end}
+.total-row span:first-child{color:var(--text2)}
+.grand-row{display:flex;gap:64px;font-size:19px;font-weight:600;margin-top:8px;padding-top:8px;border-top:0.5px solid var(--border);justify-content:flex-end}
+.grand-row span:first-child{font-size:15px;font-weight:500;color:var(--text2);display:flex;align-items:center}
+
+/* Action bar */
+.action-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem}
+.btn{
+  padding:9px 20px;border-radius:var(--radius-sm);font-size:14px;cursor:pointer;
+  border:0.5px solid var(--border2);background:var(--bg);color:var(--text);
+  font-family:inherit;font-weight:500;transition:background .15s,opacity .15s,transform .1s;
+}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn-primary:hover{opacity:.84;background:var(--text)}
+.btn-pdf{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-pdf:hover{opacity:.88;background:var(--blue)}
+.btn-danger{color:var(--red-text);border-color:rgba(192,57,43,.3)}
+.btn-danger:hover{background:var(--red-bg)}
+.note{font-size:12px;color:var(--text3);margin-top:6px}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--text);color:var(--bg);
+  padding:10px 18px;border-radius:var(--radius-sm);
+  font-size:13px;opacity:0;transform:translateY(8px);
+  transition:opacity .25s,transform .25s;pointer-events:none;z-index:9999;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ===== PRINT / PDF ===== */
+@media print{
+  body{background:#fff}
+  .no-print{display:none!important}
+  .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid;margin-bottom:.8rem}
+  .app{max-width:100%;padding:.5rem}
+  .print-header{display:block!important}
+  .items-table th,.items-table td{padding:5px 6px}
+  .del-btn{display:none}
+  input,select,textarea{border:none!important;box-shadow:none!important;padding:0!important;font-size:inherit!important}
+}
+.print-header{display:none;text-align:center;margin-bottom:1.2rem}
+.print-header h1{font-size:22px;font-weight:700;margin-bottom:4px}
+.print-header p{font-size:13px;color:#666}
+
+/* ===== RWD ===== */
+@media(max-width:600px){
+  .row,.row3{grid-template-columns:1fr}
+  .items-table th:nth-child(4),.items-table td:nth-child(4){display:none}
+  .total-row,.grand-row{gap:32px}
+  .action-bar{flex-direction:column}
+  .btn{text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="print-header">
+    <h1>報 價 單</h1>
+    <p id="printSubtitle"></p>
+  </div>
+
+  <div class="header no-print">
+    <div class="logo">報價<span>系統</span></div>
+    <div class="badges">
+      <span class="badge badge-blue">本地資料庫</span>
+      <span class="badge badge-green">自動儲存</span>
+    </div>
+  </div>
+
+  <div class="history-bar no-print">
+    <label>讀取歷史報價</label>
+    <select id="historySelect" onchange="loadHistory()">
+      <option value="">— 選擇歷史報價 —</option>
+    </select>
+    <button class="btn btn-danger" onclick="deleteQuote()" style="padding:8px 12px;font-size:13px">刪除</button>
+  </div>
+
+  <div class="card">
+    <div class="section-title">基本資訊</div>
+    <div class="row">
+      <div class="field">
+        <label>客戶名稱</label>
+        <input id="clientName" placeholder="例：台灣科技有限公司" oninput="autoSave()">
+      </div>
+      <div class="field">
+        <label>報價編號</label>
+        <input id="quoteNo" placeholder="例：QT-2025-001" oninput="autoSave()">
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label>報價日期</label>
+        <input type="date" id="quoteDate" oninput="autoSave()">
+      </div>
+      <div class="field">
+        <label>有效期限</label>
+        <input type="date" id="validDate" oninput="autoSave()">
+      </div>
+      <div class="field">
+        <label>稅率 (%)</label>
+        <input type="number" id="taxRate" value="5" min="0" max="100" step="0.1" oninput="recalc();autoSave()">
+      </div>
+    </div>
+    <div class="field">
+      <label>備註</label>
+      <textarea id="notes" rows="2" placeholder="付款條件、交貨期、其他說明…" oninput="autoSave()"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">報價項目</div>
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width:36%">品項名稱</th>
+          <th style="width:20%">單價 (TWD)</th>
+          <th style="width:12%">數量</th>
+          <th style="width:16%">單位</th>
+          <th style="width:12%;text-align:right">小計</th>
+          <th style="width:4%"></th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+    <button class="add-btn" onclick="addItem()">＋ 新增項目</button>
+
+    <div class="totals">
+      <div class="total-row">
+        <span>未稅小計</span>
+        <span id="subtotalDisplay">NT$ 0</span>
+      </div>
+      <div class="total-row">
+        <span>稅額（<span id="taxRateDisplay">5</span>%）</span>
+        <span id="taxDisplay">NT$ 0</span>
+      </div>
+      <div class="grand-row">
+        <span>含稅總計</span>
+        <span id="grandDisplay">NT$ 0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-bar no-print">
+    <button class="btn btn-primary" onclick="saveQuote()">💾 儲存報價</button>
+    <button class="btn btn-pdf" onclick="printPDF()">📄 列印 / PDF</button>
+    <button class="btn" onclick="newQuote()">＋ 新增報價</button>
+  </div>
+  <p class="note no-print">資料儲存於瀏覽器本地（localStorage）・清除快取前永久保存・支援手機 / 平板 / 電腦</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var items = [];
+var editingId = null;
+
+function fmt(n) {
+  return 'NT$ ' + Math.round(n).toLocaleString('zh-TW');
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function addItem(name, price, qty, unit) {
+  name = name || '';
+  price = price || 0;
+  qty = qty || 1;
+  unit = unit || '式';
+  items.push({ id: uid(), name: name, price: price, qty: qty, unit: unit });
+  renderItems();
+  autoSave();
+}
+
+function removeItem(id) {
+  items = items.filter(function(i) { return i.id !== id; });
+  renderItems();
+  recalc();
+  autoSave();
+}
+
+function renderItems() {
+  var body = document.getElementById('itemsBody');
+  var html = '';
+  items.forEach(function(item, idx) {
+    var sub = item.price * item.qty;
+    html += '<tr>';
+    html += '<td><input value="' + esc(item.name) + '" placeholder="品項說明" oninput="items[' + idx + '].name=this.value;autoSave()"></td>';
+    html += '<td><input type="number" value="' + item.price + '" min="0" step="1" oninput="items[' + idx + '].price=+this.value;recalc();autoSave()"></td>';
+    html += '<td><input type="number" value="' + item.qty + '" min="1" step="1" oninput="items[' + idx + '].qty=+this.value;recalc();autoSave()"></td>';
+    html += '<td><input value="' + esc(item.unit) + '" placeholder="件/式/月" oninput="items[' + idx + '].unit=this.value;autoSave()"></td>';
+    html += '<td style="text-align:right;font-size:13px;padding-right:6px;white-space:nowrap">' + fmt(sub) + '</td>';
+    html += '<td><button class="del-btn" onclick="removeItem(\'' + item.id + '\')" title="刪除">✕</button></td>';
+    html += '</tr>';
+  });
+  body.innerHTML = html;
+  recalc();
+}
+
+function recalc() {
+  var subtotal = items.reduce(function(s, i) { return s + i.price * i.qty; }, 0);
+  var rate = parseFloat(document.getElementById('taxRate').value) || 0;
+  var tax = subtotal * rate / 100;
+  var grand = subtotal + tax;
+  document.getElementById('subtotalDisplay').textContent = fmt(subtotal);
+  document.getElementById('taxDisplay').textContent = fmt(tax);
+  document.getElementById('grandDisplay').textContent = fmt(grand);
+  document.getElementById('taxRateDisplay').textContent = rate;
+}
+
+function getFormData() {
+  return {
+    clientName: document.getElementById('clientName').value,
+    quoteNo: document.getElementById('quoteNo').value,
+    quoteDate: document.getElementById('quoteDate').value,
+    validDate: document.getElementById('validDate').value,
+    taxRate: document.getElementById('taxRate').value,
+    notes: document.getElementById('notes').value,
+    items: JSON.parse(JSON.stringify(items)),
+    savedAt: new Date().toISOString()
+  };
+}
+
+function setFormData(d) {
+  document.getElementById('clientName').value = d.clientName || '';
+  document.getElementById('quoteNo').value = d.quoteNo || '';
+  document.getElementById('quoteDate').value = d.quoteDate || '';
+  document.getElementById('validDate').value = d.validDate || '';
+  document.getElementById('taxRate').value = d.taxRate || 5;
+  document.getElementById('notes').value = d.notes || '';
+  items = d.items || [];
+  renderItems();
+}
+
+var autoSaveTimer = null;
+function autoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(function() {
+    try { localStorage.setItem('quote_draft', JSON.stringify(getFormData())); } catch(e) {}
+  }, 800);
+}
+
+function saveQuote() {
+  var d = getFormData();
+  var id = d.quoteNo || ('draft-' + Date.now());
+  var db = getDB();
+  db[id] = d;
+  try {
+    localStorage.setItem('quoteDB', JSON.stringify(db));
+    editingId = id;
+    refreshHistoryDropdown();
+    toast('已儲存：' + id);
+  } catch(e) {
+    toast('儲存失敗，請確認瀏覽器設定');
+  }
+}
+
+function getDB() {
+  try { return JSON.parse(localStorage.getItem('quoteDB') || '{}'); } catch(e) { return {}; }
+}
+
+function refreshHistoryDropdown() {
+  var sel = document.getElementById('historySelect');
+  var cur = sel.value;
+  var db = getDB();
+  var keys = Object.keys(db).sort().reverse();
+  var html = '<option value="">— 選擇歷史報價 —</option>';
+  keys.forEach(function(k) {
+    var d = db[k];
+    var label = k + '　' + (d.clientName || '') + '　' + ((d.savedAt || '').slice(0, 10));
+    html += '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(label) + '</option>';
+  });
+  sel.innerHTML = html;
+}
+
+function loadHistory() {
+  var id = document.getElementById('historySelect').value;
+  if (!id) return;
+  var db = getDB();
+  if (db[id]) {
+    setFormData(db[id]);
+    editingId = id;
+    toast('已載入：' + id);
+  }
+}
+
+function deleteQuote() {
+  var id = document.getElementById('historySelect').value;
+  if (!id) { toast('請先選擇要刪除的報價'); return; }
+  if (!confirm('確定刪除報價「' + id + '」？此操作無法復原。')) return;
+  var db = getDB();
+  delete db[id];
+  try {
+    localStorage.setItem('quoteDB', JSON.stringify(db));
+    editingId = null;
+    document.getElementById('historySelect').value = '';
+    refreshHistoryDropdown();
+    toast('已刪除');
+  } catch(e) {}
+}
+
+function newQuote() {
+  if (!confirm('新增報價將清空目前表單，確定嗎？')) return;
+  editingId = null;
+  document.getElementById('historySelect').value = '';
+  setFormData({ quoteNo: autoNo(), quoteDate: today(), validDate: future30() });
+  toast('已建立新報價');
+}
+
+function autoNo() {
+  var y = new Date().getFullYear();
+  var db = getDB();
+  var nums = Object.keys(db)
+    .filter(function(k) { return k.indexOf('QT-' + y + '-') === 0; })
+    .map(function(k) { return parseInt(k.split('-')[2]) || 0; });
+  var next = (Math.max.apply(null, [0].concat(nums)) + 1).toString().padStart(3, '0');
+  return 'QT-' + y + '-' + next;
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function future30() {
+  var d = new Date();
+  d.setDate(d.getDate() + 30);
+  return d.toISOString().slice(0, 10);
+}
+
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(function() { el.classList.remove('show'); }, 2400);
+}
+
+function printPDF() {
+  var client = document.getElementById('clientName').value;
+  var qno = document.getElementById('quoteNo').value;
+  var sub = document.getElementById('printSubtitle');
+  sub.textContent = (client ? client + '　' : '') + (qno ? '報價編號：' + qno : '');
+  window.print();
+}
+
+function init() {
+  setFormData({ quoteNo: autoNo(), quoteDate: today(), validDate: future30() });
+  try {
+    var draft = localStorage.getItem('quote_draft');
+    if (draft) {
+      var d = JSON.parse(draft);
+      if (d.clientName || (d.items && d.items.length)) {
+        setFormData(d);
+      }
+    }
+  } catch(e) {}
+  if (items.length === 0) {
+/*addItem('設計服務費', 50000, 1, '式');
+   addItem('後端開發費', 120000, 1, '月');
+    ;addItem('主機代管費', 3000, 12, '月'); */
+	addItem(); // 只新增一列空白
+  }
+  refreshHistoryDropdown();
+}
+
+init();
+</script>
+</body>
+</html>
