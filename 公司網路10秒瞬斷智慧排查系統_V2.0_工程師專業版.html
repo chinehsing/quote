@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公司網路瞬斷智慧診斷系統 V2.0</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#172033;--muted:#64748b;--line:#dbe3ec;--blue:#2563eb;--green:#16a34a;--yellow:#d97706;--red:#dc2626;--nav:#0f172a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft JhengHei","Noto Sans TC",Arial,sans-serif}
+header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:22px}.head{max-width:1250px;margin:auto}h1{margin:0;font-size:28px}header p{margin:7px 0 0;color:#cbd5e1}
+.wrap{max-width:1250px;margin:18px auto;padding:0 14px}.layout{display:grid;grid-template-columns:1fr 310px;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #0f172a0a}
+h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0 0 9px}.muted{color:var(--muted);font-size:13px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}label{display:block;font-weight:700;margin:9px 0 6px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit}textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:8px;padding:9px 13px;margin:4px 4px 4px 0;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#e2e8f0}.danger{background:#fee2e2;color:#991b1b}
+.badge{display:inline-block;border-radius:99px;padding:4px 8px;font-size:12px;font-weight:800}.b-blue{background:#dbeafe;color:#1d4ed8}.b-green{background:#dcfce7;color:#166534}.b-yellow{background:#fef3c7;color:#92400e}.b-red{background:#fee2e2;color:#991b1b}
+.topology{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:17px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px}.node{padding:13px 16px;border:2px solid #94a3b8;border-radius:10px;background:#fff;text-align:center;font-weight:800}.node small{display:block;font-weight:400;color:var(--muted);margin-top:4px}.arrow{font-size:22px;color:#64748b}
+.progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:var(--blue);transition:.3s}
+.step{display:none}.step.active{display:block}.choices{display:flex;gap:8px;flex-wrap:wrap}.choices label{border:1px solid var(--line);padding:9px 12px;border-radius:9px;font-weight:400;cursor:pointer;margin:0}.choices input{width:auto}
+.logbox{background:#0b1220;color:#dbeafe;padding:13px;border-radius:9px;font:13px Consolas,monospace;white-space:pre-wrap}
+.advice{background:#eff6ff;border:1px solid #bfdbfe;padding:13px;border-radius:10px;margin-top:12px}.warning{background:#fff7ed;border:1px solid #fed7aa;padding:13px;border-radius:10px}
+.score{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:14px;margin:7px 0}.scorebar{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden}.scorefill{height:100%;background:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{background:#f8fafc}
+aside{position:sticky;top:12px;height:max-content}.sideitem{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}.small{font-size:12px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static}.row{grid-template-columns:1fr}.topology{font-size:13px}}
+@media print{header{background:#111827!important;-webkit-print-color-adjust:exact}.layout{display:block}.no-print{display:none!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><div class="head">
+<h1>公司網路「10 秒瞬斷」智慧診斷系統 V2.0</h1>
+<p>工程師專業版｜動態故障樹・設備拓撲・診斷評分・Log比對・工程報告</p>
+</div></header>
+
+<div class="wrap">
+<div class="layout">
+<main>
+<section class="card">
+<h2>① 案件與設備資料</h2>
+<div class="row">
+<div><label>案件名稱</label><input id="caseName" value="公司網路瞬斷事件"></div>
+<div><label>故障日期</label><input id="date" type="date"></div>
+<div><label>故障時間</label><input id="time" type="time" step="1"></div>
+</div>
+<div class="row">
+<div><label>ISP</label><input id="isp" placeholder="例如：中華電信"></div>
+<div><label>防火牆品牌/型號</label><input id="firewall" placeholder="例如：FortiGate 60F"></div>
+<div><label>Switch A 品牌/型號</label><input id="swA" placeholder="例如：Cisco CBS350-48P"></div>
+</div>
+<div class="row">
+<div><label>Switch B 品牌/型號</label><input id="swB" placeholder="例如：D-Link DGS-48"></div>
+<div><label>LAN Gateway</label><input id="gateway" value="192.168.1.1"></div>
+<div><label>斷線持續秒數</label><input id="duration" type="number" value="10"></div>
+</div>
+<label>現場備註</label><textarea id="notes" placeholder="例如：全公司有線及Wi-Fi同時無法上網，約10秒後自行恢復。"></textarea>
+</section>
+
+<section class="card">
+<h2>② 網路拓撲確認</h2>
+<div class="topology">
+<div class="node">ISP<small>Internet / WAN</small></div><div class="arrow">→</div>
+<div class="node">防火牆<small id="fwLabel">Firewall</small></div>
+<div class="arrow">→</div><div class="node">Switch A<small>48 Port</small></div>
+<div class="arrow">＋</div><div class="node">Switch B<small>48 Port</small></div>
+</div>
+<label>兩台 Switch 之間是否有額外互接線？</label>
+<div class="choices">
+<label><input type="radio" name="loopCable" value="yes"> 有</label>
+<label><input type="radio" name="loopCable" value="no"> 沒有</label>
+<label><input type="radio" name="loopCable" value="unknown"> 不確定</label>
+</div>
+<div id="loopWarn" class="warning hidden"><strong>⚠ 高風險：</strong>若兩台 Switch 有多條互接線，請優先確認 STP/RSTP/LACP；不要任意拔除大量線路。</div>
+</section>
+
+<section class="card">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="stepTitle" style="margin:12px 0;font-weight:800"></div>
+
+<div class="step active" data-step="1">
+<h2>① 影響範圍</h2><p class="muted">決定後續是走「核心網路」還是「區域 Switch」診斷路徑。</p>
+<div class="choices">
+<label><input type="radio" name="scope" value="all"> 全公司／多數設備同時斷</label>
+<label><input type="radio" name="scope" value="partial"> 只有某區域／某台 Switch</label>
+<label><input type="radio" name="scope" value="unknown"> 不確定</label>
+</div>
+<div class="advice">工程原則：全公司同時斷 → 優先查 Firewall/WAN/Core；單一區域斷 → 優先查該 Switch、上聯與供電。</div>
+<button class="primary" onclick="next()">下一步</button>
+</div>
+
+<div class="step" data-step="2">
+<h2>② Ping 防火牆 Gateway</h2><div class="logbox">ping {{GATEWAY}} -t</div>
+<p>瞬斷當下是否仍能 Ping 到防火牆 LAN Gateway？</p>
+<div class="choices"><label><input type="radio" name="gw" value="ok"> OK，持續有回應</label><label><input type="radio" name="gw" value="fail"> FAIL，出現 Timeout</label><label><input type="radio" name="gw" value="unknown"> 未測試</label></div>
+<div id="gwAdvice" class="advice">若 Gateway 也失聯，優先鎖定 LAN／Switch／Firewall，而非先找 ISP。</div>
+<button class="secondary" onclick="prev()">上一步</button><button class="primary" onclick="next()">下一步</button>
+</div>
+
+<div class="step" data-step="3">
+<h2>③ Ping Internet IP</h2><div class="logbox">ping 8.8.8.8 -t</div>
+<p>若 Gateway 正常，但 Internet IP 在同一秒停止回應，代表 WAN 路徑值得優先調查。</p>
+<div class="choices"><label><input type="radio" name="internet" value="ok"> OK</label><label><input type="radio" name="internet" value="fail"> FAIL</label><label><input type="radio" name="internet" value="unknown"> 未測試</label></div>
+<button class="secondary" onclick="prev()">上一步</button><button class="primary" onclick="next()">下一步</button>
+</div>
+
+<div class="step" data-step="4">
+<h2>④ DNS / 名稱解析</h2><div class="logbox">nslookup google.com
+ping google.com</div>
+<div class="choices"><label><input type="radio" name="dns" value="ok"> DNS正常</label><label><input type="radio" name="dns" value="fail"> DNS異常</label><label><input type="radio" name="dns" value="unknown"> 未測試</label></div>
+<div class="advice">若 8.8.8.8 正常、google.com 解析失敗，DNS 優先級大幅提高。</div>
+<button class="secondary" onclick="prev()">上一步</button><button class="primary" onclick="next()">下一步</button>
+</div>
+
+<div class="step" data-step="5">
+<h2>⑤ Firewall WAN Log</h2>
+<p>請比對「故障精確時間」前後 30 秒。</p>
+<div class="choices"><label><input type="radio" name="wan" value="down"> 發現 WAN Link Down/Up、PPPoE重連、DHCP重取</label><label><input type="radio" name="wan" value="normal"> Log正常</label><label><input type="radio" name="wan" value="unknown"> 未查看</label></div>
+<label>Firewall WAN Log</label><textarea id="wanlog" placeholder="貼上關鍵 Log，例如：WAN link down 10:15:23 / up 10:15:33"></textarea>
+<button class="secondary" onclick="prev()">上一步</button><button class="primary" onclick="next()">下一步</button>
+</div>
+
+<div class="step" data-step="6">
+<h2>⑥ Switch 上聯 Port</h2>
+<p>檢查 Firewall→Switch A/B 上聯埠及其錯誤計數。</p>
+<div class="choices"><label><input type="radio" name="sw" value="error"> Link Flap／CRC／FCS／Error</label><label><input type="radio" name="sw" value="normal"> 正常</label><label><input type="radio" name="sw" value="unknown"> 未查看</label></div>
+<label>Switch Log / Port資訊</label><textarea id="switchlog" placeholder="例如：Switch A Port 47 Link Down/Up；CRC Error 逐步增加。"></textarea>
+<button class="secondary" onclick="prev()">上一步</button><button class="primary" onclick="next()">下一步</button>
+</div>
+
+<div class="step" data-step="7">
+<h2>⑦ STP / 網路迴圈</h2>
+<div class="choices"><label><input type="radio" name="stp" value="loop"> Topology Change／Loop／Broadcast Storm跡象</label><label><input type="radio" name="stp" value="normal"> STP正常</label><label><input type="radio" name="stp" value="unknown"> 未查看</label></div>
+<label>STP / Topology資訊</label><textarea id="stplog" placeholder="例如：Root Bridge變更、Topology Change次數暴增、Port被Blocking。"></textarea>
+<button class="secondary" onclick="prev()">上一步</button><button class="primary" onclick="next()">下一步</button>
+</div>
+
+<div class="step" data-step="8">
+<h2>⑧ DHCP / Client IP</h2><div class="logbox">ipconfig /all</div>
+<div class="choices"><label><input type="radio" name="dhcp" value="fail"> 169.254.x.x／Gateway消失／DHCP異常</label><label><input type="radio" name="dhcp" value="normal"> DHCP正常</label><label><input type="radio" name="dhcp" value="unknown"> 未確認</label></div>
+<button class="secondary" onclick="prev()">上一步</button><button class="primary" onclick="next()">下一步</button>
+</div>
+
+<div class="step" data-step="9">
+<h2>⑨ 進階：Firewall資源</h2>
+<p>查看故障時間點 CPU、RAM、Session、Throughput、Interface Error。</p>
+<div class="choices"><label><input type="radio" name="resource" value="high"> CPU/RAM/Session/Interface明顯異常</label><label><input type="radio" name="resource" value="normal"> 資源正常</label><label><input type="radio" name="resource" value="unknown"> 未查看</label></div>
+<label>資源狀態</label><textarea id="resourceLog" placeholder="例如：CPU 98%、Session暴增、WAN error counter增加。"></textarea>
+<button class="secondary" onclick="prev()">上一步</button><button class="primary" onclick="diagnose()">產生工程診斷</button>
+</div>
+</div>
+</section>
+
+<section class="card hidden" id="resultCard">
+<h2>③ 工程診斷結果</h2><div id="result"></div>
+<h3 style="margin-top:18px">疑似原因評分</h3><div id="scores"></div>
+<h3 style="margin-top:18px">建議處理順序</h3><div id="actions"></div>
+<h3 style="margin-top:18px">工程判斷摘要</h3><pre id="summary"></pre>
+</section>
+
+<section class="card">
+<h2>④ 報告與資料</h2>
+<button class="primary" onclick="exportTXT()">匯出工程 TXT</button>
+<button class="secondary" onclick="exportJSON()">匯出 JSON</button>
+<button class="secondary" onclick="window.print()">列印／另存 PDF</button>
+<button class="danger" onclick="resetAll()">清除本次資料</button>
+</section>
+</main>
+
+<aside>
+<section class="card">
+<h3>診斷儀表板</h3>
+<div class="sideitem"><span>步驟</span><strong id="sideStep">1 / 9</strong></div>
+<div class="sideitem"><span>狀態</span><span class="badge b-blue" id="state">進行中</span></div>
+<div class="sideitem"><span>主要故障</span><strong id="mainCause">尚未判斷</strong></div>
+<hr style="border:0;border-top:1px solid var(--line)">
+<h3>即時判斷</h3>
+<div id="liveAdvice" class="muted">請從第 1 步開始。</div>
+</section>
+<section class="card">
+<h3>現場三個 Ping</h3>
+<div class="logbox">ping {{GATEWAY}} -t
+ping 8.8.8.8 -t
+ping google.com -t</div>
+<p class="small muted">建議故障發生時不要先重開設備，記下精確到秒的時間，再比對 Firewall / Switch Log。</p>
+</section>
+</aside>
+</div>
+</div>
+
+<script>
+let current=1,total=9;
+const $=id=>document.getElementById(id);
+$("date").value=new Date().toISOString().slice(0,10);
+$("time").value=new Date().toTimeString().slice(0,8);
+function val(name){let x=document.querySelector('input[name="'+name+'"]:checked');return x?x.value:null}
+function updateGateway(){document.querySelectorAll('.logbox').forEach(e=>e.innerHTML=e.innerHTML.replaceAll('{{GATEWAY}}',$("gateway").value||'192.168.1.1'))}
+$("gateway").addEventListener('input',updateGateway);
+document.querySelectorAll('input[name="loopCable"]').forEach(x=>x.addEventListener('change',()=>{ $("loopWarn").classList.toggle('hidden',val('loopCable')!=='yes') }));
+function show(n){
+ document.querySelectorAll('.step').forEach(x=>x.classList.remove('active'));
+ document.querySelector('.step[data-step="'+n+'"]').classList.add('active');current=n;
+ $("sideStep").textContent=n+' / '+total;$("bar").style.width=((n-1)/(total-1)*100)+'%';
+ $("stepTitle").textContent='工程排查流程：第 '+n+' 步';
+ live();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function next(){show(Math.min(total,current+1))}
+function prev(){show(Math.max(1,current-1))}
+function live(){
+ let a='繼續依序收集證據。';
+ if(current===1)a='若全公司同時斷線，優先查 Firewall/WAN/Core；若單區域斷線，優先查該 Switch。';
+ if(current===2&&val('gw')==='fail')a='⚠ Gateway 也失聯：優先查 Switch 上聯、Firewall LAN、Loop/STP。';
+ if(current===2&&val('gw')==='ok')a='Gateway 正常：下一步用 8.8.8.8 把 LAN 與 WAN 分開。';
+ if(current===3&&val('internet')==='fail')a='⚠ Internet IP 不通：若 Gateway正常，ISP/WAN嫌疑升高。';
+ if(current===3&&val('internet')==='ok')a='Internet IP 正常：下一步檢查 DNS。';
+ if(current===4&&val('dns')==='fail')a='⚠ DNS嫌疑高：先確認8.8.8.8仍正常，再查DNS Forwarder/Server。';
+ if(current===5&&val('wan')==='down')a='⚠ Firewall WAN Log與故障時間吻合：優先比對ISP紀錄。';
+ if(current===6&&val('sw')==='error')a='⚠ Switch上聯有錯誤：優先查Port、網路線、光電模組與交換器。';
+ if(current===7&&val('stp')==='loop')a='⚠ 高度懷疑Loop/STP收斂：盤點所有互接線並查Topology Change。';
+ if(current===8&&val('dhcp')==='fail')a='⚠ DHCP異常：檢查DHCP服務、Scope、Gateway及廣播域。';
+ if(current===9&&val('resource')==='high')a='⚠ Firewall資源異常：進一步查Session、CPU、RAM及Interface Error。';
+ $("liveAdvice").textContent=a;
+}
+document.querySelectorAll('input').forEach(x=>x.addEventListener('change',live));
+function collect(){
+ return {caseName:$("caseName").value,date:$("date").value,time:$("time").value,isp:$("isp").value,firewall:$("firewall").value,swA:$("swA").value,swB:$("swB").value,gateway:$("gateway").value,duration:$("duration").value,notes:$("notes").value,
+ loopCable:val('loopCable'),scope:val('scope'),gw:val('gw'),internet:val('internet'),dns:val('dns'),wan:val('wan'),sw:val('sw'),stp:val('stp'),dhcp:val('dhcp'),resource:val('resource'),
+ wanlog:$("wanlog").value,switchlog:$("switchlog").value,stplog:$("stplog").value,resourceLog:$("resourceLog").value}
+}
+function diagnose(){
+ const d=collect(),s={ISP:0,Firewall:0,Switch:0,'STP／網路迴圈':0,DNS:0,DHCP:0};
+ if(d.scope==='all'){s.Firewall+=2;s.ISP+=1}
+ if(d.scope==='partial')s.Switch+=4;
+ if(d.loopCable==='yes')s['STP／網路迴圈']+=5;
+ if(d.gw==='fail'){s.Switch+=4;s.Firewall+=4;s['STP／網路迴圈']+=2}
+ if(d.gw==='ok'&&d.internet==='fail'){s.ISP+=5;s.Firewall+=2}
+ if(d.gw==='ok'&&d.internet==='ok'&&d.dns==='fail')s.DNS+=6;
+ if(d.wan==='down'){s.ISP+=6;s.Firewall+=3}
+ if(d.sw==='error')s.Switch+=6;
+ if(d.stp==='loop')s['STP／網路迴圈']+=7;
+ if(d.dhcp==='fail')s.DHCP+=6;
+ if(d.resource==='high')s.Firewall+=5;
+ let ranked=Object.entries(s).sort((a,b)=>b[1]-a[1]),top=ranked[0],second=ranked[1];
+ let confidence=top[1]>=8?'高':top[1]>=4?'中':'低';
+ let color=confidence==='高'?'b-red':confidence==='中'?'b-yellow':'b-green';
+ $("mainCause").textContent=top[1]?top[0]:'資料不足';$("state").textContent='診斷完成';$("state").className='badge '+color;
+ let msg=top[1]?`最可能原因：<strong>${top[0]}</strong>　<span class="badge ${color}">信心${confidence}</span><br>目前評分 ${top[1]} 分；次要候選：${second[0]}（${second[1]} 分）。<br><span class="muted">評分是輔助定位，仍須以設備 Log、實體檢查及重現測試確認。</span>`:'目前資料不足，請補做 Gateway、8.8.8.8、WAN Log 與 Switch Log。';
+ $("result").innerHTML='<div class="advice">'+msg+'</div>';
+ $("scores").innerHTML=ranked.map(([k,v])=>`<div class="score"><span>${k}</span><strong>${v}</strong><div style="grid-column:1/3"><div class="scorebar"><div class="scorefill" style="width:${Math.min(v*10,100)}%"></div></div></div></div>`).join('');
+ const map={
+ ISP:['確認Firewall WAN Link Down/Up精確時間','向ISP索取同一時間點線路／ONT／PPPoE紀錄','檢查WAN網路線、ONT電源與光纖告警'],
+ Firewall:['查看WAN/LAN Interface Log與系統事件','比對CPU、RAM、Session、Throughput、Interface Error','確認是否有重啟、Watchdog、韌體或介面異常'],
+ Switch:['更換可疑上聯網路線','檢查上聯Port CRC/FCS/Error與Link Flapping','確認Switch CPU、供電、重啟及Port狀態'],
+ 'STP／網路迴圈':['盤點所有Switch互接線','查看STP/RSTP Root Bridge與Topology Change','針對可疑支線進行分段隔離與重現測試'],
+ DNS:['執行nslookup google.com','交叉測試核准的外部DNS','檢查Firewall DNS Forwarder／內部DNS'],
+ DHCP:['確認Client IP、Gateway、DHCP Server','檢查DHCP Scope與租約','確認DHCP服務及廣播域是否正常']
+ };
+ $("actions").innerHTML=top[1]?'<ol>'+map[top[0]].map(x=>'<li>'+x+'</li>').join('')+'</ol>':'<p>先完成基本三項 Ping 測試，再重新產生診斷。</p>';
+ $("summary").textContent=buildSummary(d,top,confidence);
+ $("resultCard").classList.remove('hidden');$("bar").style.width='100%';
+ window.scrollTo({top:$("resultCard").offsetTop-20,behavior:'smooth'});
+}
+function buildSummary(d,top,c){
+ return `案件：${d.caseName}
+故障時間：${d.date} ${d.time}
+持續：約 ${d.duration} 秒
+範圍：${d.scope||'未確認'}
+ISP：${d.isp||'未填'}
+Firewall：${d.firewall||'未填'}
+Switch A：${d.swA||'未填'}
+Switch B：${d.swB||'未填'}
+
+判斷：
+主要候選：${top[1]?top[0]:'資料不足'}
+信心：${top[1]?c:'—'}
+Gateway Ping：${d.gw||'未測試'}
+8.8.8.8 Ping：${d.internet||'未測試'}
+DNS：${d.dns||'未測試'}
+Firewall WAN：${d.wan||'未查看'}
+Switch上聯：${d.sw||'未查看'}
+STP/Loop：${d.stp||'未查看'}
+DHCP：${d.dhcp||'未確認'}
+Firewall資源：${d.resource||'未查看'}
+
+工程原則：
+1. 不要在故障證據收集前立即重開設備。
+2. 用精確到秒的時間比對Firewall與Switch Log。
+3. 若Gateway失聯，先查LAN/Core；若Gateway正常但8.8.8.8失聯，優先查WAN/ISP。
+4. 若發現STP Topology Change或Broadcast Storm，優先排查Loop。`;
+}
+function download(name,text,type){let b=new Blob([text],{type:type+';charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function exportJSON(){download('公司網路瞬斷_V2工程診斷.json',JSON.stringify(collect(),null,2),'application/json')}
+function exportTXT(){let d=collect(),rank='請先產生診斷';try{rank=$("summary").textContent||rank}catch(e){}download('公司網路瞬斷_V2工程報告.txt',rank+'\n\nWAN LOG\n'+d.wanlog+'\n\nSWITCH LOG\n'+d.switchlog+'\n\nSTP LOG\n'+d.stplog+'\n\nRESOURCE LOG\n'+d.resourceLog+'\n\n備註\n'+d.notes,'text/plain')}
+function resetAll(){if(confirm('確定清除本次所有排查資料？'))location.reload()}
+updateGateway();show(1);
+</script>
+</body>
+</html>
